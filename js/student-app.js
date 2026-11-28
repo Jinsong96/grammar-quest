@@ -391,7 +391,7 @@
     }
 
     sound.playCorrect(Math.max(1, state.combo), isPerfect);
-    sound.speak(item.english);
+    setTimeout(() => sound.speak(item.english), 200);
 
     if (item.isMilestone) {
       burstParticles(28);
@@ -447,7 +447,7 @@
 
     const mistakesHtml = state.levelMistakeLog.length
       ? `<div style="margin-top:18px;">
-          <div style="font-size:13px;font-weight:600;color:var(--ink-muted);margin-bottom:8px;">本关需要留意的句子</div>
+          <div style="font-size:13px;font-weight:600;color:var(--ink-muted);margin-bottom:8px;">错题</div>
           <div class="exhibit-list" style="margin-top:0;">
             ${state.levelMistakeLog
               .map(
@@ -459,27 +459,25 @@
               .join("")}
           </div>
         </div>`
-      : `<div style="margin-top:16px;padding:12px 16px;border-radius:12px;background:var(--jade-soft);color:var(--jade);font-weight:600;font-size:15px;">本关全部一次通过</div>`;
+      : "";
 
     const modal = $("modal-root");
     modal.innerHTML = `
       <div class="modal-backdrop">
         <div class="modal-box">
-          <div style="font-size:13px;font-weight:600;color:var(--jade);margin-bottom:4px;">关卡完成</div>
-          <h2 style="margin:0 0 6px;font-size:26px;">${escapeHtml(levelMeta.title)}</h2>
-          <p style="margin:0;color:var(--ink-muted);font-size:15px;">${escapeHtml(levelMeta.goal)}</p>
+          <h2 style="margin:0 0 16px;font-size:26px;">${escapeHtml(levelMeta.title)}</h2>
 
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px;">
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
             <div class="kpi-cell" style="padding:14px;">
               <div class="kpi-label">总分</div>
               <div class="kpi-num" style="font-size:24px;color:var(--gold);">${state.score.toLocaleString()}</div>
             </div>
             <div class="kpi-cell" style="padding:14px;">
-              <div class="kpi-label">最高连击</div>
+              <div class="kpi-label">连击</div>
               <div class="kpi-num" style="font-size:24px;">${state.maxCombo}</div>
             </div>
             <div class="kpi-cell" style="padding:14px;">
-              <div class="kpi-label">准确率</div>
+              <div class="kpi-label">正确率</div>
               <div class="kpi-num" style="font-size:24px;">${accuracy}%</div>
             </div>
           </div>
@@ -487,11 +485,11 @@
           ${mistakesHtml}
 
           <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:22px;flex-wrap:wrap;">
-            <button type="button" class="btn" id="btn-level-report">提交数据</button>
-            <button type="button" class="btn" id="btn-replay-level">再练一次</button>
+            <button type="button" class="btn" id="btn-level-report">提交</button>
+            <button type="button" class="btn" id="btn-replay-level">重练</button>
             ${
               nextLevel
-                ? `<button type="button" class="btn btn-primary" id="btn-next-level">继续 ${escapeHtml(nextLevel.title)}</button>`
+                ? `<button type="button" class="btn btn-primary" id="btn-next-level">下一关</button>`
                 : `<button type="button" class="btn btn-primary" id="btn-close-modal">完成</button>`
             }
           </div>
@@ -599,9 +597,9 @@
     const item = getCurrentItem();
     let contextHtml = "";
     if (item.mergePair && item.mergePair.length === 2) {
-      contextHtml = `<div class="context-cue"><span>合并句子</span><b>${escapeHtml(item.mergePair[0])}</b><span>+</span><b>${escapeHtml(item.mergePair[1])}</b></div>`;
+      contextHtml = `<div class="context-cue"><b>${escapeHtml(item.mergePair[0])}</b><span>+</span><b>${escapeHtml(item.mergePair[1])}</b></div>`;
     } else if (item.activeCue) {
-      contextHtml = `<div class="context-cue"><span>主动原型</span><b>${escapeHtml(item.activeCue)}</b></div>`;
+      contextHtml = `<div class="context-cue"><b>${escapeHtml(item.activeCue)}</b></div>`;
     }
 
     let centerContent = "";
@@ -611,7 +609,6 @@
         <div class="${praise.cls}">${escapeHtml(praise.text)}</div>
         ${renderSyntaxCards(item)}
         <div class="solved-chinese">${escapeHtml(item.chinese)}</div>
-        <div class="solved-phonology">${escapeHtml(item.phonology || item.hint)}</div>
       `;
     } else {
       const interactionHtml =
@@ -626,7 +623,7 @@
                         return `<button type="button" class="word-tile placed ${wrongCls}" data-placed-idx="${idx}">${escapeHtml(t.word)}</button>`;
                       })
                       .join("")
-                  : `<span class="tray-placeholder">点选下方词块完成造句</span>`
+                  : ""
               }
             </div>
             <div class="tile-bank">
@@ -655,7 +652,6 @@
         <div class="anim-blur-rise" style="width:100%;display:flex;flex-direction:column;align-items:center;">
           ${contextHtml}
           <h1 class="prompt-chinese">${escapeHtml(item.chinese)}</h1>
-          <p class="prompt-sub">${item.topic === "tech" ? "科技发明" : "中国传统文化"}</p>
           ${interactionHtml}
           ${state.usedHint ? `<div class="hint-drawer">${escapeHtml(item.ccq || item.hint)}</div>` : ""}
         </div>
@@ -665,13 +661,13 @@
     const bottomDock = state.solvedCurrent
       ? `
         <div class="bottom-dock">
-          <button type="button" class="dock-item" id="btn-speak">${SVG_SPEAKER} <span>播放发音</span></button>
+          <button type="button" class="dock-item" id="btn-speak">${SVG_SPEAKER} <span>朗读</span></button>
           <button type="button" class="btn btn-primary" id="btn-check"><span class="keycap" style="background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.3);box-shadow:none;">enter</span> 下一题</button>
         </div>`
       : `
         <div class="bottom-dock">
-          <button type="button" class="dock-item" id="btn-speak">${SVG_SPEAKER} <span>播放发音</span></button>
-          <button type="button" class="btn btn-primary" id="btn-check">检查答案</button>
+          <button type="button" class="dock-item" id="btn-speak">${SVG_SPEAKER} <span>朗读</span></button>
+          <button type="button" class="btn btn-primary" id="btn-check">检查</button>
           <button type="button" class="dock-item" id="btn-hint"><span class="keycap">?</span> <span>提示</span></button>
           <button type="button" class="dock-item" id="btn-clear"><span class="keycap">R</span> <span>重排</span></button>
         </div>`;
@@ -744,8 +740,8 @@
             <div class="exhibit-item">
               <div style="font-size:17px;font-weight:600;">${escapeHtml(w.sentence)}</div>
               <div class="badge-row" style="margin:8px 0 0;">
-                <span class="diag-pill ${w.has_attributive ? "pass" : ""}">${w.has_attributive ? "已用定语从句" : "未检出定语从句"}</span>
-                <span class="diag-pill ${w.has_passive ? "pass" : ""}">${w.has_passive ? "已用被动语态" : "未检出被动语态"}</span>
+                <span class="diag-pill ${w.has_attributive ? "pass" : ""}">定语从句</span>
+                <span class="diag-pill ${w.has_passive ? "pass" : ""}">被动语态</span>
               </div>
             </div>`
           )
@@ -761,19 +757,17 @@
                 `<button type="button" class="tool-chip ${p.id === activePrompt.id ? "active" : ""}" data-prompt-id="${p.id}">${escapeHtml(p.title)}</button>`
             )
             .join("")}
-          <button type="button" class="tool-chip" id="btn-report-card" style="margin-left:auto;">学习战报</button>
         </div>
 
-        <p style="margin:0 0 10px;font-size:16px;color:var(--ink);">${escapeHtml(activePrompt.description)}</p>
         <div style="font-size:14px;color:var(--ink-muted);margin-bottom:12px;">
-          参考句：${escapeHtml(activePrompt.example)}
+          参考：${escapeHtml(activePrompt.example)}
           <button type="button" class="tool-chip" id="btn-speak-example" style="min-height:30px;padding:2px 10px;margin-left:6px;">朗读</button>
         </div>
 
         <div class="frame-row">
           ${(activePrompt.frames || [])
             .map(
-              (f) => `<button type="button" class="phrase-chip" data-use-frame="${escapeHtml(f.text)}">${escapeHtml(f.label)}参考</button>`
+              (f) => `<button type="button" class="phrase-chip" data-use-frame="${escapeHtml(f.text)}">${escapeHtml(f.label)}</button>`
             )
             .join("")}
         </div>
@@ -793,13 +787,13 @@
           )
           .join("")}
 
-        <textarea id="writing-textarea" class="writing-box" rows="3" placeholder="写下你的展签英语句子">${escapeHtml(state.writingText)}</textarea>
+        <textarea id="writing-textarea" class="writing-box" rows="3" placeholder="输入英文句子">${escapeHtml(state.writingText)}</textarea>
 
         <div id="live-diag-area">${renderWritingDiagnosticsHtml(analysis)}</div>
 
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap;">
-          <button type="button" class="btn" id="btn-speak-mine">${SVG_SPEAKER} 朗读句子</button>
-          <button type="button" class="btn btn-primary" id="btn-submit-writing">提交展签</button>
+          <button type="button" class="btn" id="btn-speak-mine">${SVG_SPEAKER} 朗读</button>
+          <button type="button" class="btn btn-primary" id="btn-submit-writing">保存</button>
         </div>
 
         ${submittedHtml ? `<div class="exhibit-list">${submittedHtml}</div>` : ""}
@@ -815,7 +809,6 @@
 
     $("btn-speak-example").onclick = () => sound.speak(activePrompt.example);
     $("btn-speak-mine").onclick = () => sound.speak(state.writingText);
-    $("btn-report-card").onclick = showReportModal;
 
     const textarea = $("writing-textarea");
     textarea.addEventListener("input", (e) => {
@@ -856,7 +849,7 @@
       const text = state.writingText.trim();
       const check = analyzer.analyze(text);
       if (check.wordCount < 4) {
-        alert("请至少写出一句包含 4 个词以上的完整英文");
+        alert("请至少输入 4 个词");
         return;
       }
 
@@ -898,12 +891,12 @@
     const badges = `
       <div class="badge-row">
         <span class="diag-pill ${a.hasAttributive ? "pass" : ""}">
-          ${a.hasAttributive ? `已检出定语从句（${escapeHtml(a.matchedRelative.join(", "))}）` : "待加入定语从句"}
+          ${a.hasAttributive ? `定语从句 (${escapeHtml(a.matchedRelative.join(", "))})` : "定语从句"}
         </span>
         <span class="diag-pill ${a.hasPassive ? "pass" : ""}">
-          ${a.hasPassive ? `已检出被动语态（${escapeHtml(a.matchedPassive.join(", "))}）` : "待加入被动语态"}
+          ${a.hasPassive ? `被动语态 (${escapeHtml(a.matchedPassive.join(", "))})` : "被动语态"}
         </span>
-        <span class="diag-pill">词数 ${a.wordCount}</span>
+        <span class="diag-pill">${a.wordCount} 词</span>
       </div>`;
     const warnings = a.l1Warnings.map((w) => `<div class="l1-warning">${escapeHtml(w)}</div>`).join("");
     return badges + warnings;
@@ -947,25 +940,12 @@
       state.writings
     );
     const shareLine = `${state.studentName} ${syncCode}`;
-    const summaryText = [
-      `句型工坊学习战报`,
-      `姓名：${state.studentName}`,
-      `已通关：${state.completedLevels.length} / 4 关 | 积分：${state.score}`,
-      `正确题数：${state.totalCorrect} | 准确率：${accuracy}% | 最高连击：${state.maxCombo}`,
-      `展签写作（${state.writings.length} 句）：`,
-      ...state.writings.map((w, i) => `${i + 1}. ${w.sentence}`),
-    ].join("\n");
-
-    const statusLine = sync.isCloudEnabled()
-      ? "数据已实时同步至教师看板"
-      : "点击下方按钮复制同步码，粘贴至线上课堂聊天区即可";
 
     const modal = $("modal-root");
     modal.innerHTML = `
       <div class="modal-backdrop">
         <div class="modal-box">
-          <h2 style="margin:0 0 6px;">学习战报与提交</h2>
-          <p style="margin:0 0 14px;font-size:14px;color:var(--ink-muted);">${statusLine}</p>
+          <h2 style="margin:0 0 14px;">提交</h2>
 
           <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;">
             <div class="kpi-cell" style="padding:12px;">
@@ -973,19 +953,18 @@
               <div class="kpi-num" style="font-size:22px;color:var(--gold);">${state.score.toLocaleString()}</div>
             </div>
             <div class="kpi-cell" style="padding:12px;">
-              <div class="kpi-label">准确率</div>
+              <div class="kpi-label">正确率</div>
               <div class="kpi-num" style="font-size:22px;">${accuracy}%</div>
             </div>
             <div class="kpi-cell" style="padding:12px;">
-              <div class="kpi-label">展签句数</div>
+              <div class="kpi-label">写作</div>
               <div class="kpi-num" style="font-size:22px;">${state.writings.length}</div>
             </div>
           </div>
 
-          <textarea class="writing-box" rows="6" readonly id="report-text">${escapeHtml(summaryText + "\n\n同步码：\n" + syncCode)}</textarea>
+          <textarea class="writing-box" rows="3" readonly id="report-text">${escapeHtml(shareLine)}</textarea>
           <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px;flex-wrap:wrap;">
             <button type="button" class="btn" id="btn-close-report">关闭</button>
-            <button type="button" class="btn" id="btn-copy-report">复制文字战报</button>
             <button type="button" class="btn btn-primary" id="btn-copy-sync-code">复制同步码</button>
           </div>
         </div>
@@ -993,10 +972,8 @@
     `;
     modal.classList.remove("hidden");
     $("btn-close-report").onclick = () => modal.classList.add("hidden");
-    $("btn-copy-report").onclick = () =>
-      copyTextSafe(summaryText, $("report-text"), $("btn-copy-report"), "已复制战报");
     $("btn-copy-sync-code").onclick = () =>
-      copyTextSafe(shareLine, $("report-text"), $("btn-copy-sync-code"), "已复制同步码");
+      copyTextSafe(shareLine, $("report-text"), $("btn-copy-sync-code"), "已复制");
   }
 
   function renderAll() {
@@ -1043,14 +1020,10 @@
   }
 
   function initWelcomeScreen() {
-    $("welcome-sync-tag").textContent = sync.isCloudEnabled()
-      ? "云端实时同步"
-      : "线上同步码模式";
-
     const saved = sync.loadStudentLocalState();
     if (saved && saved.studentName) {
       $("resume-banner").classList.remove("hidden");
-      $("resume-label").textContent = `${saved.studentName}（已通关 ${saved.completedLevels?.length || 0} / 4 关）`;
+      $("resume-label").textContent = `${saved.studentName}（${saved.completedLevels?.length || 0}/4）`;
       $("btn-resume-student").onclick = () => {
         Object.assign(state, saved);
         state.displayedScore = state.score || 0;

@@ -4,43 +4,32 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>句型工坊 教师看板</title>
-    <link rel="stylesheet" href="./css/style.css?v=20261128" />
+    <link rel="stylesheet" href="./css/style.css?v=20261128c" />
   </head>
   <body>
     <div id="gate-view" class="entry-shell">
-      <div class="entry-top">
-        <span class="brand-mark">句型工坊 教师看板</span>
-        <a href="./index.html" class="tool-chip" style="text-decoration:none;">学生端</a>
-      </div>
-
       <main class="entry-center anim-blur-rise">
-        <h1 class="entry-title">课堂实时数据与讲评看板</h1>
-        <p class="entry-desc">输入访问口令（默认 2026，可在 js/config.js 修改）。</p>
+        <h1 class="entry-title">教师看板</h1>
         <form id="gate-form">
-          <input id="gate-passcode" class="underline-input" type="password" placeholder="输入访问口令" required />
-          <div id="gate-error" class="hidden l1-warning" style="margin-bottom:16px;">口令不正确，请重试</div>
-          <button type="submit" class="btn btn-primary" style="width:100%;min-height:52px;font-size:16px;">进入看板</button>
+          <input id="gate-passcode" class="underline-input" type="password" placeholder="口令" required />
+          <div id="gate-error" class="hidden l1-warning" style="margin-bottom:16px;">口令错误</div>
+          <button type="submit" class="btn btn-primary" style="width:100%;min-height:52px;font-size:16px;">进入</button>
         </form>
       </main>
-
-      <div style="font-size:13px;color:var(--ink-muted);">支持大字投屏讲评与 CSV 导出</div>
     </div>
 
     <div id="dashboard-view" class="hidden">
       <header class="top-chrome">
         <div class="top-chrome-inner">
           <div class="nav-left">
-            <span class="brand-mark">课堂看板</span>
-            <span id="teacher-sync-badge" class="diag-pill">同步码模式</span>
+            <span class="brand-mark">教师看板</span>
           </div>
 
           <div class="nav-right">
-            <button type="button" class="tool-chip" id="btn-import-codes">导入同步码</button>
-            <button type="button" class="tool-chip" id="btn-auto-refresh">自动刷新：关</button>
-            <button type="button" class="tool-chip" id="btn-refresh">立即刷新</button>
-            <button type="button" class="tool-chip" id="btn-seed-demo">生成模拟数据</button>
+            <button type="button" class="tool-chip" id="btn-import-codes">导入</button>
+            <button type="button" class="tool-chip hidden" id="btn-auto-refresh">自动刷新：关</button>
+            <button type="button" class="tool-chip hidden" id="btn-refresh">刷新</button>
             <button type="button" class="tool-chip" id="btn-export-csv">导出 CSV</button>
-            <a href="./index.html" class="tool-chip" style="text-decoration:none;">学生端</a>
           </div>
         </div>
       </header>
@@ -79,9 +68,9 @@
 
     <div id="teacher-modal-root" class="hidden"></div>
 
-    <script src="./js/config.js?v=20261128"></script>
-    <script src="./js/curriculum.js?v=20261128"></script>
-    <script src="./js/sync.js?v=20261128"></script>
-    <script src="./js/teacher-app.js?v=20261128"></script>
+    <script src="./js/config.js?v=20261128c"></script>
+    <script src="./js/curriculum.js?v=20261128c"></script>
+    <script src="./js/sync.js?v=20261128c"></script>
+    <script src="./js/teacher-app.js?v=20261128c"></script>
   </body>
 </html>

@@ -4,39 +4,25 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>句型工坊</title>
-    <link rel="stylesheet" href="./css/style.css?v=20261128" />
+    <link rel="stylesheet" href="./css/style.css?v=20261128c" />
   </head>
   <body>
     <canvas id="fx-canvas" aria-hidden="true"></canvas>
 
     <div id="welcome-view" class="entry-shell">
-      <div class="entry-top">
-        <span class="brand-mark">句型工坊</span>
-        <a href="./teacher.html" class="tool-chip" style="text-decoration:none;">教师看板</a>
-      </div>
-
       <main class="entry-center anim-blur-rise">
-        <h1 class="entry-title">把懂的语法直接写出完整英文</h1>
-        <p class="entry-desc">聚焦科技发明与中国传统文化，逐句打通被动语态与定语从句。</p>
+        <h1 class="entry-title">句型工坊</h1>
 
         <div id="resume-banner" class="hidden" style="margin-bottom:24px;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-          <div>
-            <div style="font-size:13px;color:var(--ink-muted);">上次进度</div>
-            <div id="resume-label" style="font-size:16px;font-weight:600;"></div>
-          </div>
-          <button type="button" class="btn btn-primary btn-sm" id="btn-resume-student">继续练习</button>
+          <div id="resume-label" style="font-size:16px;font-weight:600;"></div>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-resume-student">继续</button>
         </div>
 
         <form id="login-form">
-          <input id="login-name" class="underline-input" type="text" placeholder="输入你的姓名" autocomplete="off" required />
-          <button type="submit" class="btn btn-primary" style="width:100%;min-height:52px;font-size:16px;">开始练习</button>
+          <input id="login-name" class="underline-input" type="text" placeholder="姓名" autocomplete="off" required />
+          <button type="submit" class="btn btn-primary" style="width:100%;min-height:52px;font-size:16px;">开始</button>
         </form>
       </main>
-
-      <div style="font-size:13px;color:var(--ink-muted);display:flex;justify-content:space-between;gap:12px;">
-        <span id="welcome-sync-tag">线上同步码模式</span>
-        <span>支持 iPad 触控与键盘输入</span>
-      </div>
     </div>
 
     <div id="app-view" class="hidden">
@@ -69,10 +55,10 @@
 
     <div id="modal-root" class="hidden"></div>
 
-    <script src="./js/config.js?v=20261128"></script>
-    <script src="./js/curriculum.js?v=20261128"></script>
-    <script src="./js/audio.js?v=20261128"></script>
-    <script src="./js/sync.js?v=20261128"></script>
-    <script src="./js/student-app.js?v=20261128"></script>
+    <script src="./js/config.js?v=20261128c"></script>
+    <script src="./js/curriculum.js?v=20261128c"></script>
+    <script src="./js/audio.js?v=20261128c"></script>
+    <script src="./js/sync.js?v=20261128c"></script>
+    <script src="./js/student-app.js?v=20261128c"></script>
   </body>
 </html>

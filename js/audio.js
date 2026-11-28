@@ -1,6 +1,6 @@
 /**
  * 句型工坊音效与语音引擎（零外部音频文件依赖）
- * - Web Audio API 合成机械键盘轻击音、五声音阶连击和弦、柔和失误木音
+ * - Web Audio API 合成机械键盘轻击音、参考视频晶铃提示音、柔和失误木音
  * - Web Speech API 英文朗读（iPad Safari 防队列堆积，支持 0.82x / 0.95x 语速）
  */
 (function () {
@@ -9,7 +9,15 @@
   let muted = false;
   let speechRate = 0.95;
 
-  const PENTATONIC_HZ = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+  const VIDEO_BELL_BASE_HZ = 2347.41;
+  const VIDEO_BELL_PARTIALS = [
+    { ratio: 1.0, gain: 0.15, decay: 0.62, attack: 0.002 },
+    { ratio: 1.001, gain: 0.032, decay: 0.48, attack: 0.002 },
+    { ratio: 2.7056, gain: 0.028, decay: 0.24, attack: 0.002 },
+    { ratio: 3.5192, gain: 0.02, decay: 0.055, attack: 0.001 },
+    { ratio: 4.0927, gain: 0.024, decay: 0.3, attack: 0.003 },
+    { ratio: 4.1626, gain: 0.026, decay: 0.28, attack: 0.003 },
+  ];
 
   function ensureContext() {
     if (muted) return null;
@@ -93,14 +101,52 @@
     playTone(340, 230, 0.045, "sine", 0.045, 0);
   }
 
-  function playCorrect(combo, isPerfect) {
-    const idx = Math.min(Math.max(0, (combo || 1) - 1), PENTATONIC_HZ.length - 1);
-    const base = PENTATONIC_HZ[idx];
-    playTone(base, base, 0.16, "triangle", 0.08, 0);
-    playTone(base * 1.25, base * 1.25, 0.22, "sine", 0.07, 0.065);
-    if (isPerfect) {
-      playTone(base * 1.5, base * 1.5, 0.28, "sine", 0.045, 0.12);
-    }
+  function playCrystalBell(baseHz, delaySec, volumeScale) {
+    const ctx = ensureContext();
+    if (!ctx) return;
+    try {
+      const t0 = ctx.currentTime + (delaySec || 0);
+      const scale = (baseHz || VIDEO_BELL_BASE_HZ) / VIDEO_BELL_BASE_HZ;
+      const master = ctx.createGain();
+      master.gain.setValueAtTime(volumeScale || 1.0, t0);
+      master.connect(ctx.destination);
+
+      const maxFreq = ctx.sampleRate * 0.46;
+      VIDEO_BELL_PARTIALS.forEach((p) => {
+        const freq = VIDEO_BELL_BASE_HZ * p.ratio * scale;
+        if (freq >= maxFreq) return;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, t0);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.linearRampToValueAtTime(p.gain, t0 + p.attack);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + p.decay);
+        osc.connect(g);
+        g.connect(master);
+        osc.start(t0);
+        osc.stop(t0 + p.decay + 0.02);
+      });
+
+      const clickSrc = ctx.createBufferSource();
+      clickSrc.buffer = getNoiseBuffer(ctx);
+      const clickFilter = ctx.createBiquadFilter();
+      clickFilter.type = "bandpass";
+      clickFilter.frequency.setValueAtTime(3600, t0);
+      clickFilter.Q.setValueAtTime(2.0, t0);
+      const clickGain = ctx.createGain();
+      clickGain.gain.setValueAtTime(0.018, t0);
+      clickGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.008);
+      clickSrc.connect(clickFilter);
+      clickFilter.connect(clickGain);
+      clickGain.connect(master);
+      clickSrc.start(t0);
+      clickSrc.stop(t0 + 0.012);
+    } catch (_) {}
+  }
+
+  function playCorrect() {
+    playCrystalBell(VIDEO_BELL_BASE_HZ, 0, 1.0);
   }
 
   function playError() {
@@ -109,8 +155,8 @@
   }
 
   function playLevelComplete() {
-    const notes = [523.25, 659.25, 783.99, 1046.5];
-    notes.forEach((n, i) => playTone(n, n, 0.28, "triangle", 0.08, i * 0.085));
+    playCrystalBell(VIDEO_BELL_BASE_HZ, 0, 0.9);
+    playCrystalBell(2959.96, 0.14, 1.0);
   }
 
   function pickEnglishVoice() {

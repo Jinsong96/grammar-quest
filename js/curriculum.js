@@ -820,16 +820,16 @@
     {
       id: "w-culture",
       topic: "culture",
-      title: "中国传统文化展签",
+      title: "传统文化",
       description:
         "为校园英文文化展撰写展品说明卡（茶、瓷器、剪纸、丝绸、孔明灯或京剧），写 1 至 2 句，组合定语从句与被动语态。",
       frames: [
         {
-          label: "基础骨架",
+          label: "句型 1",
           text: "Paper cutting is a folk art which is made by hand.",
         },
         {
-          label: "进阶句型",
+          label: "句型 2",
           text: "The porcelain that is painted by hand is loved by people around the world.",
         },
       ],
@@ -839,16 +839,16 @@
     {
       id: "w-tech",
       topic: "tech",
-      title: "科技发明展签",
+      title: "科技发明",
       description:
         "为科技节挑选一项改变生活的发明（造纸术、指南针、高铁、智能手机或 AI 机器人），撰写 1 至 2 句英文介绍。",
       frames: [
         {
-          label: "基础骨架",
+          label: "句型 1",
           text: "This is a smart tool that is widely used in daily life.",
         },
         {
-          label: "进阶句型",
+          label: "句型 2",
           text: "The compass which was invented in China helped people travel safely.",
         },
       ],

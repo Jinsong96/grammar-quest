@@ -235,22 +235,22 @@ textarea {
 .stage-shell {
   max-width: 900px;
   margin: 0 auto;
-  padding: 20px 24px 36px;
+  padding: 14px 24px 20px;
   min-height: calc(100dvh - 68px);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
 }
 
-/* 入口极简视图（无班级） */
+/* 入口极简视图 */
 .entry-shell {
-  max-width: 520px;
+  max-width: 460px;
   margin: 0 auto;
   min-height: 100dvh;
   padding: 28px 24px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: center;
 }
 
 .entry-top {
@@ -267,15 +267,15 @@ textarea {
 }
 
 .entry-center {
-  padding: 40px 0;
+  padding: 24px 0;
 }
 
 .entry-title {
-  font-size: clamp(32px, 5vw, 42px);
+  font-size: clamp(32px, 5vw, 40px);
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.2;
-  margin: 0 0 12px;
+  margin: 0 0 28px;
   text-wrap: balance;
 }
 
@@ -370,7 +370,7 @@ textarea {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 24px 0;
+  padding: 12px 0;
   text-align: center;
 }
 
@@ -919,7 +919,7 @@ table.clean-table {
 
 .clean-table th,
 .clean-table td {
-  padding: 13px 10px;
+  padding: 12px 8px;
   border-bottom: 1px solid var(--line);
   text-align: left;
   white-space: nowrap;

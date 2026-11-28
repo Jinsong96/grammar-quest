@@ -53,13 +53,9 @@
   async function loadDashboard() {
     try {
       state.data = await sync.fetchDashboardData();
-      const badge = $("teacher-sync-badge");
       if (state.data.mode === "cloud") {
-        badge.className = "diag-pill pass";
-        badge.textContent = "云端实时同步";
-      } else {
-        badge.className = "diag-pill";
-        badge.textContent = "同步码模式";
+        $("btn-auto-refresh")?.classList.remove("hidden");
+        $("btn-refresh")?.classList.remove("hidden");
       }
       renderKpis();
       renderActiveTab();
@@ -100,7 +96,7 @@
   function renderProgressTab(panel) {
     const { sessions } = state.data;
     if (!sessions.length) {
-      panel.innerHTML = `<div style="padding:36px 12px;text-align:center;color:var(--ink-muted);">暂无学生作答数据，点击右上角「导入同步码」汇总线上学生进度，或点击「生成模拟数据」预览。</div>`;
+      panel.innerHTML = `<div style="padding:36px 12px;text-align:center;color:var(--ink-muted);">暂无数据</div>`;
       return;
     }
 
@@ -189,7 +185,7 @@
       .slice(0, 10);
 
     if (!ranked.length) {
-      panel.innerHTML = `<div style="padding:36px 12px;text-align:center;color:var(--ink-muted);">暂无错题记录。</div>`;
+      panel.innerHTML = `<div style="padding:36px 12px;text-align:center;color:var(--ink-muted);">暂无错题</div>`;
       return;
     }
 
@@ -228,12 +224,12 @@
     const filterHtml = `
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
         <button type="button" class="tool-chip ${state.writingTopicFilter === "ALL" ? "active" : ""}" data-wf="ALL">全部 (${state.data.writings.length})</button>
-        <button type="button" class="tool-chip ${state.writingTopicFilter === "w-culture" ? "active" : ""}" data-wf="w-culture">中国传统文化</button>
+        <button type="button" class="tool-chip ${state.writingTopicFilter === "w-culture" ? "active" : ""}" data-wf="w-culture">传统文化</button>
         <button type="button" class="tool-chip ${state.writingTopicFilter === "w-tech" ? "active" : ""}" data-wf="w-tech">科技发明</button>
       </div>`;
 
     if (!writings.length) {
-      panel.innerHTML = filterHtml + `<div style="padding:36px 12px;text-align:center;color:var(--ink-muted);">暂无第 4 关造句提交。</div>`;
+      panel.innerHTML = filterHtml + `<div style="padding:36px 12px;text-align:center;color:var(--ink-muted);">暂无作品</div>`;
     } else {
       panel.innerHTML =
         filterHtml +
@@ -251,8 +247,8 @@
                 </div>
                 <div>
                   <div class="badge-row" style="margin-bottom:10px;">
-                    <span class="diag-pill ${w.has_attributive ? "pass" : ""}">${w.has_attributive ? `定语从句 (${escapeHtml((w.matched_relative || []).join(", "))})` : "无定语从句"}</span>
-                    <span class="diag-pill ${w.has_passive ? "pass" : ""}">${w.has_passive ? `被动语态 (${escapeHtml((w.matched_passive || []).join(", "))})` : "无被动语态"}</span>
+                    <span class="diag-pill ${w.has_attributive ? "pass" : ""}">定语从句</span>
+                    <span class="diag-pill ${w.has_passive ? "pass" : ""}">被动语态</span>
                   </div>
                   <button type="button" class="btn btn-sm" style="width:100%;" data-proj="${idx}">大字投屏</button>
                 </div>
@@ -343,16 +339,15 @@
     const modal = $("teacher-modal-root");
     modal.innerHTML = `
       <div class="modal-backdrop">
-        <div class="modal-box" style="max-width:640px;">
-          <h2 style="margin:0 0 6px;">导入线上学生同步码</h2>
-          <p style="margin:0 0 12px;font-size:14px;color:var(--ink-muted);">直接粘贴课堂聊天记录或同步码，自动批量识别所有 GQ1 同步码</p>
-          <textarea id="import-codes-input" class="writing-box" rows="6" placeholder="将 Zoom、ClassIn 或微信群中的学生同步码整段粘贴至此"></textarea>
+        <div class="modal-box" style="max-width:600px;">
+          <h2 style="margin:0 0 12px;">导入</h2>
+          <textarea id="import-codes-input" class="writing-box" rows="6" placeholder="粘贴同步码"></textarea>
           <div id="import-status" class="hidden" style="margin-top:12px;"></div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-sm" id="btn-clear-local-data">清空本地数据</button>
+            <button type="button" class="btn btn-sm" id="btn-clear-local-data">清空</button>
             <div style="display:flex;gap:10px;">
               <button type="button" class="btn" id="btn-close-import">关闭</button>
-              <button type="button" class="btn btn-primary" id="btn-run-import">识别并导入</button>
+              <button type="button" class="btn btn-primary" id="btn-run-import">导入</button>
             </div>
           </div>
         </div>
@@ -364,11 +359,11 @@
 
     $("btn-close-import").onclick = () => modal.classList.add("hidden");
     $("btn-clear-local-data").onclick = async () => {
-      if (!confirm("确认清空当前看板中的本地数据？")) return;
+      if (!confirm("确认清空数据？")) return;
       sync.clearLocalData();
       await loadDashboard();
       statusEl.className = "diag-pill";
-      statusEl.textContent = "已清空本地数据";
+      statusEl.textContent = "已清空";
       statusEl.classList.remove("hidden");
     };
     $("btn-run-import").onclick = async () => {
@@ -377,11 +372,15 @@
         await loadDashboard();
         inputEl.value = "";
         statusEl.className = "diag-pill pass";
-        statusEl.textContent = `已导入 ${res.importedCount} 名学生：${res.studentNames.join("、")}`;
+        statusEl.textContent = `已导入 ${res.importedCount} 人：${res.studentNames.join("、")}`;
+        statusEl.classList.remove("hidden");
+      } else if (res.skippedCount > 0) {
+        statusEl.className = "diag-pill";
+        statusEl.textContent = "已是最新数据";
         statusEl.classList.remove("hidden");
       } else {
         statusEl.className = "l1-warning";
-        statusEl.textContent = "未识别到有效的 GQ1 同步码，请确认已复制完整内容";
+        statusEl.textContent = "未找到有效同步码";
         statusEl.classList.remove("hidden");
       }
     };
@@ -399,18 +398,16 @@
     });
 
     $("btn-import-codes").onclick = openImportModal;
-    $("btn-refresh").onclick = loadDashboard;
-    $("btn-auto-refresh").onclick = () => {
-      state.autoRefresh = !state.autoRefresh;
-      $("btn-auto-refresh").classList.toggle("active", state.autoRefresh);
-      $("btn-auto-refresh").textContent = state.autoRefresh ? "自动刷新：开" : "自动刷新：关";
-      if (refreshTimer) clearInterval(refreshTimer);
-      if (state.autoRefresh) refreshTimer = setInterval(loadDashboard, 10000);
-    };
-    $("btn-seed-demo").onclick = () => {
-      sync.seedDemoData();
-      loadDashboard();
-    };
+    if ($("btn-refresh")) $("btn-refresh").onclick = loadDashboard;
+    if ($("btn-auto-refresh")) {
+      $("btn-auto-refresh").onclick = () => {
+        state.autoRefresh = !state.autoRefresh;
+        $("btn-auto-refresh").classList.toggle("active", state.autoRefresh);
+        $("btn-auto-refresh").textContent = state.autoRefresh ? "自动刷新：开" : "自动刷新：关";
+        if (refreshTimer) clearInterval(refreshTimer);
+        if (state.autoRefresh) refreshTimer = setInterval(loadDashboard, 10000);
+      };
+    }
     $("btn-export-csv").onclick = exportCsv;
 
     loadDashboard();
