@@ -391,7 +391,6 @@
     }
 
     sound.playCorrect(Math.max(1, state.combo), isPerfect);
-    setTimeout(() => sound.speak(item.english), 200);
 
     if (item.isMilestone) {
       burstParticles(28);

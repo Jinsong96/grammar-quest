@@ -159,16 +159,40 @@
     playCrystalBell(2959.96, 0.14, 1.0);
   }
 
+  const PREFERRED_EN_VOICES = [
+    "Samantha",
+    "Google US English",
+    "Ava",
+    "Allison",
+    "Alex",
+    "Nicky",
+    "Daniel",
+    "Karen",
+    "Moira",
+    "Serena",
+    "Tessa",
+    "Google UK English Female",
+    "Microsoft Aria",
+    "Microsoft Jenny",
+    "Microsoft Zira",
+  ];
+  const NOVELTY_VOICE_RE =
+    /(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Eddy|Flo|Fred|Good News|Grandma|Grandpa|Jester|Junior|Kathy|Organ|Ralph|Reed|Rocko|Sandy|Shelley|Superstar|Trinoids|Whisper|Wobble|Zarvox)/i;
+
   function pickEnglishVoice() {
     if (!("speechSynthesis" in window)) return null;
     const voices = window.speechSynthesis.getVoices();
     if (!voices || !voices.length) return null;
-    return (
-      voices.find((v) => /en[-_]US/i.test(v.lang) && !v.name.includes("Compact")) ||
-      voices.find((v) => /en[-_](US|GB)/i.test(v.lang)) ||
-      voices.find((v) => /^en/i.test(v.lang)) ||
-      null
+
+    const cleanEn = voices.filter(
+      (v) => /^en[-_]/i.test(v.lang) && !NOVELTY_VOICE_RE.test(v.name)
     );
+    for (let i = 0; i < PREFERRED_EN_VOICES.length; i++) {
+      const target = PREFERRED_EN_VOICES[i].toLowerCase();
+      const match = cleanEn.find((v) => v.name.toLowerCase().includes(target));
+      if (match) return match;
+    }
+    return cleanEn.find((v) => v.default && /en[-_](US|GB)/i.test(v.lang)) || null;
   }
 
   function speak(text) {
