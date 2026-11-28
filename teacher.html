@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>句型工坊 教师看板</title>
+    <link rel="stylesheet" href="./css/style.css?v=20261128" />
+  </head>
+  <body>
+    <div id="gate-view" class="entry-shell">
+      <div class="entry-top">
+        <span class="brand-mark">句型工坊 教师看板</span>
+        <a href="./index.html" class="tool-chip" style="text-decoration:none;">学生端</a>
+      </div>
+
+      <main class="entry-center anim-blur-rise">
+        <h1 class="entry-title">课堂实时数据与讲评看板</h1>
+        <p class="entry-desc">输入访问口令（默认 2026，可在 js/config.js 修改）。</p>
+        <form id="gate-form">
+          <input id="gate-passcode" class="underline-input" type="password" placeholder="输入访问口令" required />
+          <div id="gate-error" class="hidden l1-warning" style="margin-bottom:16px;">口令不正确，请重试</div>
+          <button type="submit" class="btn btn-primary" style="width:100%;min-height:52px;font-size:16px;">进入看板</button>
+        </form>
+      </main>
+
+      <div style="font-size:13px;color:var(--ink-muted);">支持大字投屏讲评与 CSV 导出</div>
+    </div>
+
+    <div id="dashboard-view" class="hidden">
+      <header class="top-chrome">
+        <div class="top-chrome-inner">
+          <div class="nav-left">
+            <span class="brand-mark">课堂看板</span>
+            <span id="teacher-sync-badge" class="diag-pill">同步码模式</span>
+          </div>
+
+          <div class="nav-right">
+            <button type="button" class="tool-chip" id="btn-import-codes">导入同步码</button>
+            <button type="button" class="tool-chip" id="btn-auto-refresh">自动刷新：关</button>
+            <button type="button" class="tool-chip" id="btn-refresh">立即刷新</button>
+            <button type="button" class="tool-chip" id="btn-seed-demo">生成模拟数据</button>
+            <button type="button" class="tool-chip" id="btn-export-csv">导出 CSV</button>
+            <a href="./index.html" class="tool-chip" style="text-decoration:none;">学生端</a>
+          </div>
+        </div>
+      </header>
+
+      <main class="teacher-shell">
+        <div id="dashboard-error" class="hidden l1-warning"></div>
+
+        <section class="kpi-strip">
+          <div class="kpi-cell">
+            <div class="kpi-label">参与学生</div>
+            <div class="kpi-num" id="kpi-students">0</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">平均通关</div>
+            <div class="kpi-num" id="kpi-avg-levels">0.0 / 4</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">首次正确率</div>
+            <div class="kpi-num" id="kpi-accuracy">-</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">展签造句</div>
+            <div class="kpi-num" id="kpi-writings">0</div>
+          </div>
+        </section>
+
+        <nav class="tab-strip">
+          <button type="button" class="tab-link active" data-tab="progress">学生进度</button>
+          <button type="button" class="tab-link" data-tab="mistakes">高频错题</button>
+          <button type="button" class="tab-link" data-tab="writings">展签作品墙</button>
+        </nav>
+
+        <section id="tab-panel"></section>
+      </main>
+    </div>
+
+    <div id="teacher-modal-root" class="hidden"></div>
+
+    <script src="./js/config.js?v=20261128"></script>
+    <script src="./js/curriculum.js?v=20261128"></script>
+    <script src="./js/sync.js?v=20261128"></script>
+    <script src="./js/teacher-app.js?v=20261128"></script>
+  </body>
+</html>
