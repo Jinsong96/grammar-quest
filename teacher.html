@@ -4,21 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>句型工坊 教师看板</title>
-    <link rel="stylesheet" href="./css/style.css?v=20261128e" />
+    <link rel="stylesheet" href="./css/style.css?v=20261129d" />
   </head>
   <body>
-    <div id="gate-view" class="entry-shell">
-      <main class="entry-center anim-blur-rise">
-        <h1 class="entry-title">教师看板</h1>
-        <form id="gate-form">
-          <input id="gate-passcode" class="underline-input" type="password" placeholder="口令" required />
-          <div id="gate-error" class="hidden l1-warning" style="margin-bottom:16px;">口令错误</div>
-          <button type="submit" class="btn btn-primary" style="width:100%;min-height:52px;font-size:16px;">进入</button>
-        </form>
-      </main>
-    </div>
-
-    <div id="dashboard-view" class="hidden">
+    <div id="dashboard-view">
       <header class="top-chrome">
         <div class="top-chrome-inner">
           <div class="nav-left">
@@ -36,6 +25,7 @@
 
       <main class="teacher-shell">
         <div id="dashboard-error" class="hidden l1-warning"></div>
+        <div id="teacher-filters" class="filter-strip"></div>
 
         <section class="kpi-strip">
           <div class="kpi-cell">
@@ -44,7 +34,7 @@
           </div>
           <div class="kpi-cell">
             <div class="kpi-label">平均通关</div>
-            <div class="kpi-num" id="kpi-avg-levels">0.0 / 4</div>
+            <div class="kpi-num" id="kpi-avg-levels">0.0 / 15</div>
           </div>
           <div class="kpi-cell">
             <div class="kpi-label">首次正确率</div>
@@ -68,9 +58,13 @@
 
     <div id="teacher-modal-root" class="hidden"></div>
 
-    <script src="./js/config.js?v=20261128e"></script>
-    <script src="./js/curriculum.js?v=20261128e"></script>
-    <script src="./js/sync.js?v=20261128e"></script>
-    <script src="./js/teacher-app.js?v=20261128e"></script>
+    <script src="./js/config.js?v=20261129c"></script>
+    <script src="./js/curriculum-core.js?v=20261129c"></script>
+    <script src="./js/data/grade7.js?v=20261129c"></script>
+    <script src="./js/data/grade8.js?v=20261129c"></script>
+    <script src="./js/data/grade9.js?v=20261129c"></script>
+    <script src="./js/curriculum.js?v=20261129c"></script>
+    <script src="./js/sync.js?v=20261129c"></script>
+    <script src="./js/teacher-app.js?v=20261129c"></script>
   </body>
 </html>

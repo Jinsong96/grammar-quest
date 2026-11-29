@@ -130,7 +130,15 @@
     };
 
     const db = readLocalDb();
-    db.attempts.push(Object.assign({ id: "att-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6) }, payload));
+    db.attempts.push(
+      Object.assign(
+        {
+          id: "att-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+          error_code: attempt.error_code || "",
+        },
+        payload
+      )
+    );
     writeLocalDb(db);
 
     if (!isCloudEnabled()) return { ok: true, mode: "local" };
@@ -425,7 +433,12 @@
       },
       a: matchingAttempts.map((a) =>
         a.mistakes > 0
-          ? [a.item_id, Number(a.mistakes) || 0, Array.isArray(a.wrong_words) ? a.wrong_words : []]
+          ? [
+              a.item_id,
+              Number(a.mistakes) || 0,
+              Array.isArray(a.wrong_words) ? a.wrong_words : [],
+              a.error_code || "",
+            ]
           : [a.item_id, 0]
       ),
       w: writingsSource.map((w) => [
@@ -471,6 +484,8 @@
     const curriculum = window.CURRICULUM || {};
     const itemMap = new Map();
     (curriculum.items || []).forEach((it) => itemMap.set(it.id, it));
+    const hingeMap = new Map();
+    (curriculum.hingeChecks || []).forEach((h) => hingeMap.set(h.id, h));
     const promptMap = new Map();
     (curriculum.writingPrompts || []).forEach((p) => promptMap.set(p.id, p.title));
 
@@ -513,19 +528,22 @@
         if (!Array.isArray(tuple) || !tuple[0]) return;
         const itemId = String(tuple[0]);
         const meta = itemMap.get(itemId) || {};
+        const hinge = hingeMap.get(itemId);
         const mistakes = Number(tuple[1]) || 0;
         const wrongWords = mistakes > 0 && Array.isArray(tuple[2]) ? tuple[2] : [];
+        const errorCode = mistakes > 0 && tuple[3] ? String(tuple[3]) : "";
         db.attempts.push({
           id: `imp-${sid}-${idx}`,
           session_id: sid,
           student_name: sessionObj.student_name,
           class_name: "default",
-          level_id: meta.level || "passive",
+          level_id: meta.levelId || (hinge ? "hinge" : "passive"),
           item_id: itemId,
-          english: meta.english || "",
+          english: meta.english || (hinge ? hinge.stem : ""),
           topic: meta.topic || "tech",
           mistakes,
           wrong_words: wrongWords,
+          error_code: errorCode,
           duration_ms: 0,
           used_hint: false,
           mode: sessionObj.input_mode,
