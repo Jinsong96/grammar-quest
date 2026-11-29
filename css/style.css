@@ -448,21 +448,15 @@ textarea {
   cursor: pointer;
   touch-action: manipulation;
   user-select: none;
-  transition: transform 0.14s var(--ease-spring), border-color 0.15s ease, opacity 0.15s ease;
+  transition: border-color 0.15s ease, opacity 0.15s ease;
 }
 
 .word-tile:hover {
-  transform: translateY(-2px);
   border-color: var(--line-strong);
-}
-
-.word-tile:active {
-  transform: scale(0.96);
 }
 
 .word-tile.placed {
   border-color: var(--amethyst);
-  animation: tileLand 0.22s var(--ease-spring) both;
 }
 
 .word-tile.wrong {

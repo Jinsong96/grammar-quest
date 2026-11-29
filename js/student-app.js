@@ -248,7 +248,7 @@
     state.lastCheckFailed = false;
 
     if (state.currentLevel === "writing") {
-      renderAll();
+      renderAll(true);
       return;
     }
 
@@ -267,7 +267,7 @@
     state.typingValues = rawTokens.map(() => "");
     state.typingStatuses = rawTokens.map(() => "idle");
 
-    renderAll();
+    renderAll(true);
 
     if (state.inputMode === "keyboard") {
       setTimeout(() => {
@@ -285,7 +285,7 @@
     state.placedTiles.push({ tileId: bankItem.tileId, word: bankItem.word, status: "idle" });
     state.lastCheckFailed = false;
     sound.playTap();
-    renderPracticeStage();
+    syncTileAreas();
   }
 
   function handleRemovePlacedTile(index) {
@@ -300,7 +300,7 @@
     });
     state.lastCheckFailed = false;
     sound.playRemove();
-    renderPracticeStage();
+    syncTileAreas();
   }
 
   function handleClear() {
@@ -313,7 +313,11 @@
     state.typingStatuses = state.typingStatuses.map(() => "idle");
     state.lastCheckFailed = false;
     sound.playRemove();
-    renderPracticeStage();
+    if (state.inputMode === "tiles") {
+      syncTileAreas();
+    } else {
+      renderPracticeStage(false);
+    }
   }
 
   function checkAnswer() {
@@ -586,7 +590,38 @@
       </div>`;
   }
 
-  function renderPracticeStage() {
+  function renderPlacedTrayHtml() {
+    return state.placedTiles.length
+      ? state.placedTiles
+          .map((t, idx) => {
+            const wrongCls = t.status === "wrong" ? "wrong" : "";
+            return `<button type="button" class="word-tile placed ${wrongCls}" data-placed-idx="${idx}">${escapeHtml(t.word)}</button>`;
+          })
+          .join("")
+      : "";
+  }
+
+  function syncTileAreas() {
+    const trayEl = $("tray-line");
+    const bankEl = $("tile-bank");
+    if (!trayEl || !bankEl) {
+      renderPracticeStage(false);
+      return;
+    }
+
+    trayEl.classList.toggle("is-wrong", state.lastCheckFailed);
+    trayEl.innerHTML = renderPlacedTrayHtml();
+    trayEl.querySelectorAll("[data-placed-idx]").forEach((btn) => {
+      btn.onclick = () => handleRemovePlacedTile(Number(btn.getAttribute("data-placed-idx")));
+    });
+
+    const usedMap = new Map(state.bankTiles.map((t) => [t.tileId, t.used]));
+    bankEl.querySelectorAll("[data-bank-id]").forEach((btn) => {
+      btn.classList.toggle("used", Boolean(usedMap.get(btn.getAttribute("data-bank-id"))));
+    });
+  }
+
+  function renderPracticeStage(animateEnter) {
     const shell = $("stage-shell");
     if (state.currentLevel === "writing") {
       renderWritingStage(shell);
@@ -613,19 +648,10 @@
       const interactionHtml =
         state.inputMode === "tiles"
           ? `
-            <div class="tray-line ${state.lastCheckFailed ? "is-wrong" : ""}">
-              ${
-                state.placedTiles.length
-                  ? state.placedTiles
-                      .map((t, idx) => {
-                        const wrongCls = t.status === "wrong" ? "wrong" : "";
-                        return `<button type="button" class="word-tile placed ${wrongCls}" data-placed-idx="${idx}">${escapeHtml(t.word)}</button>`;
-                      })
-                      .join("")
-                  : ""
-              }
+            <div id="tray-line" class="tray-line ${state.lastCheckFailed ? "is-wrong" : ""}">
+              ${renderPlacedTrayHtml()}
             </div>
-            <div class="tile-bank">
+            <div id="tile-bank" class="tile-bank">
               ${state.bankTiles
                 .map(
                   (t) =>
@@ -648,7 +674,7 @@
             })();
 
       centerContent = `
-        <div class="anim-blur-rise" style="width:100%;display:flex;flex-direction:column;align-items:center;">
+        <div class="${animateEnter ? "anim-blur-rise" : ""}" style="width:100%;display:flex;flex-direction:column;align-items:center;">
           ${contextHtml}
           <h1 class="prompt-chinese">${escapeHtml(item.chinese)}</h1>
           ${interactionHtml}
@@ -975,21 +1001,21 @@
       copyTextSafe(shareLine, $("report-text"), $("btn-copy-sync-code"), "已复制");
   }
 
-  function renderAll() {
+  function renderAll(animateEnter) {
     renderChrome();
-    renderPracticeStage();
+    renderPracticeStage(animateEnter);
   }
 
   function bindGlobalControls() {
     $("mode-tiles-btn").onclick = () => {
       state.inputMode = "tiles";
       saveProgress();
-      renderAll();
+      renderAll(true);
     };
     $("mode-keyboard-btn").onclick = () => {
       state.inputMode = "keyboard";
       saveProgress();
-      renderAll();
+      renderAll(true);
     };
     $("btn-sound-toggle").onclick = () => {
       state.muted = !state.muted;
